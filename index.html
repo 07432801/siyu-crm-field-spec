@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>私域客户管理系统 · 字段规范设计文档</title>
+<style>
+:root{
+  --bg:#F5F5F7; --card:#FFFFFF; --card2:#FAFAFD;
+  --text:#1D1D1F; --sub:#6E6E73; --line:rgba(0,0,0,.08);
+  --blue:#007AFF; --green:#34C759; --orange:#FF9F0A; --red:#FF3B30;
+  --purple:#AF52DE; --teal:#30B0C7;
+  --shadow:0 10px 40px rgba(0,0,0,.07), 0 2px 8px rgba(0,0,0,.05);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#000000; --card:#1C1C1E; --card2:#242426;
+    --text:#F5F5F7; --sub:#98989D; --line:rgba(255,255,255,.1);
+    --shadow:0 10px 40px rgba(0,0,0,.5);
+  }
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","PingFang SC","Helvetica Neue",sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.65;padding:32px 20px 80px;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1100px;margin:0 auto}
+
+.hero{background:linear-gradient(135deg,#5856D6 0%,#007AFF 100%);border-radius:24px;padding:36px 40px;color:#fff;
+  box-shadow:0 16px 50px rgba(88,86,214,.28);margin-bottom:24px;position:relative;overflow:hidden;}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.12);}
+.hero .tag{display:inline-block;background:rgba(255,255,255,.2);border-radius:999px;padding:4px 14px;font-size:12px;font-weight:600;letter-spacing:.5px;}
+.hero h1{font-size:30px;font-weight:700;margin:12px 0 8px;letter-spacing:-.5px;}
+.hero p{font-size:15px;opacity:.92;max-width:760px;}
+.hero .meta{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;font-size:13px;}
+.hero .meta span{background:rgba(255,255,255,.14);padding:5px 12px;border-radius:10px;}
+
+.nav{position:sticky;top:12px;z-index:50;display:flex;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);margin-bottom:24px;backdrop-filter:blur(20px);}
+.nav a{font-size:13px;color:var(--sub);text-decoration:none;padding:6px 14px;border-radius:9px;transition:all .2s;font-weight:500;}
+.nav a:hover{background:var(--card2);color:var(--text);}
+
+.section{margin-bottom:28px;}
+.section-title{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;margin-bottom:6px;letter-spacing:-.3px;scroll-margin-top:80px;}
+.section-title .bar{width:5px;height:24px;border-radius:3px;background:var(--blue);}
+.section-desc{font-size:13px;color:var(--sub);margin-bottom:16px;}
+
+.card{background:var(--card);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);border:1px solid var(--line);margin-bottom:16px;}
+.card h3{font-size:16px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.card h3 .badge{font-size:11px;padding:3px 10px;border-radius:999px;font-weight:600;}
+.badge-blue{background:rgba(0,122,255,.12);color:var(--blue);}
+.badge-green{background:rgba(52,199,89,.14);color:#1F9E46;}
+.badge-orange{background:rgba(255,159,10,.16);color:#C93400;}
+.badge-purple{background:rgba(175,82,222,.14);color:#9C2CD0;}
+
+/* 表结构 */
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;padding:10px 12px;font-size:12px;color:var(--sub);font-weight:600;border-bottom:1px solid var(--line);background:var(--card2);white-space:nowrap;}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:var(--card2);}
+.fname{font-weight:600;white-space:nowrap;}
+.fname .code{display:block;font-size:10px;color:var(--sub);font-weight:400;margin-top:2px;font-family:ui-monospace,Menlo,monospace;}
+.tag-req{display:inline-block;padding:1px 8px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap;}
+.req-yes{background:rgba(255,59,48,.1);color:#D70015;}
+.req-cond{background:rgba(255,159,10,.16);color:#C93400;}
+.req-no{background:rgba(142,142,147,.15);color:var(--sub);}
+.fdemo{color:var(--sub);font-size:12px;font-style:italic;}
+.fopts{font-size:12px;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:2px 8px;display:inline-block;margin-top:2px;}
+
+/* 枚举 */
+.enum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;}
+.enum-box{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card2);}
+.enum-box .t{font-weight:600;font-size:13px;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.enum-box .t .n{width:22px;height:22px;border-radius:7px;background:var(--blue);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;}
+.enum-box ul{list-style:none;}
+.enum-box li{font-size:12.5px;padding:5px 0;border-bottom:1px dashed var(--line);display:flex;gap:8px;align-items:baseline;}
+.enum-box li:last-child{border:none;}
+.enum-box li .k{font-weight:600;color:var(--blue);white-space:nowrap;}
+.enum-box li .d{color:var(--sub);font-size:12px;}
+
+/* 关系图 */
+.rel{display:flex;gap:14px;flex-wrap:wrap;align-items:stretch;justify-content:center;padding:10px 0;}
+.rel-box{border-radius:16px;padding:18px 22px;text-align:center;flex:1;min-width:220px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.15);}
+.rel-box .t{font-weight:700;font-size:16px;}
+.rel-box .d{font-size:12px;opacity:.92;margin-top:6px;line-height:1.5;}
+.rel-arrow{display:flex;align-items:center;font-size:24px;color:var(--sub);}
+.legend-line{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:14px;padding-top:12px;border-top:1px solid var(--line);}
+.legend-line .li{display:flex;align-items:center;gap:6px;}
+
+/* 公式 */
+.formula{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px;font-size:13px;}
+.formula .name{font-weight:600;margin-bottom:4px;}
+.formula .expr{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--blue);}
+.formula .note{font-size:12px;color:var(--sub);margin-top:4px;}
+
+/* 待确认 */
+.qa{border-left:4px solid var(--orange);background:var(--card2);border-radius:10px;padding:14px 18px;margin-bottom:10px;}
+.qa .q{font-weight:600;font-size:14px;margin-bottom:4px;}
+.qa .a{font-size:12.5px;color:var(--sub);}
+.qa .a b{color:var(--text);}
+
+.footer{text-align:center;color:var(--sub);font-size:12px;margin-top:40px;}
+@media (max-width:720px){.hero{padding:28px 24px;}.hero h1{font-size:24px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="tag">系统设计 · 字段规范</span>
+    <h1>私域客户管理系统 · 字段规范设计文档</h1>
+    <p>基于《个人大客户数据盘点统计表》反推系统数据模型：定义 3 张业务表的全部字段、类型、必填规则、填写规范与示例，作为系统开发（数据库建表 / 录入界面 / 统计报表）的依据。</p>
+    <div class="meta">
+      <span>📋 3 张业务表</span>
+      <span>📦 30+ 字段</span>
+      <span>🏷️ 9 类枚举字典</span>
+      <span>📐 5 个指标口径</span>
+      <span>v1.0 待评审</span>
+    </div>
+  </div>
+
+  <div class="nav">
+    <a href="#model">① 数据模型</a>
+    <a href="#t1">② 客户明细台账表</a>
+    <a href="#t2">③ 每日日报汇总表</a>
+    <a href="#t3">④ 每日总结分析表</a>
+    <a href="#t4">⑤ 跟进记录表</a>
+    <a href="#enum">⑥ 枚举字典</a>
+    <a href="#calc">⑦ 指标口径</a>
+    <a href="#todo">⑧ 待确认事项</a>
+  </div>
+
+  <!-- ============ 1 数据模型 ============ -->
+  <div class="section" id="model">
+    <div class="section-title"><span class="bar"></span>一、系统数据模型</div>
+    <div class="section-desc">从现有 Excel 反推：系统由 3 张业务表组成，表与表之间通过「日期 + 私域人员」关联，客户明细表是核心数据源。</div>
+    <div class="card">
+      <div class="rel">
+        <div class="rel-box" style="background:linear-gradient(135deg,#007AFF,#0A84FF)">
+          <div class="t">客户明细台账表</div>
+          <div class="d">每个唤醒客户 1 条记录<br>全流程跟踪：登记 → 评级 → SOP → 意向 → 邀约 → 成交</div>
+        </div>
+        <div class="rel-arrow">←→</div>
+        <div class="rel-box" style="background:linear-gradient(135deg,#5856D6,#7A5CF0)">
+          <div class="t">每日日报汇总表</div>
+          <div class="d">每人每天 1 条记录<br>当天动作汇总：唤醒/类型/SOP人数/转化指标</div>
+        </div>
+        <div class="rel-arrow">←→</div>
+        <div class="rel-box" style="background:linear-gradient(135deg,#AF52DE,#C85BF0)">
+          <div class="t">每日总结分析表</div>
+          <div class="d">每人每天 1 条记录<br>文本总结：加粉数据/未成交分析/售后拜访</div>
+        </div>
+      </div>
+      <div class="legend-line">
+        <span class="li"><span style="display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--blue)"></span>核心数据源，其他表从中汇总</span>
+        <span class="li"><span style="display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--green)"></span>关联键：登记日期 + 私域人员</span>
+        <span class="li"><span style="display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--orange)"></span>成交数据需回写明细表</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 2 客户明细台账表 ============ -->
+  <div class="section" id="t1">
+    <div class="section-title"><span class="bar"></span>二、客户明细台账表（核心表）</div>
+    <div class="section-desc">对应《私域唤醒用户数据总表--明细表》。每唤醒一个客户登记一条记录，随跟进持续更新。共 16 个字段。</div>
+    <div class="card">
+      <h3><span class="badge badge-blue">表 T1</span> 字段清单</h3>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th style="width:130px">字段</th><th style="width:64px">必填</th><th style="width:110px">类型</th><th>填写规范 / 说明</th><th style="width:210px">示例</th></tr></thead>
+        <tbody>
+          <tr><td class="fname">客户ID<span class="code">customer_id</span></td><td><span class="tag-req req-yes">必填</span></td><td>系统自动</td><td>唯一标识，系统生成，不人工填写</td><td class="fdemo">CUST0001</td></tr>
+          <tr><td class="fname">登记日期<span class="code">reg_date</span></td><td><span class="tag-req req-yes">必填</span></td><td>日期</td><td>客户首次登记日期，格式 YYYY-MM-DD，默认当天</td><td class="fdemo">2026-08-03</td></tr>
+          <tr><td class="fname">私域人员<span class="code">staff</span></td><td><span class="tag-req req-yes">必填</span></td><td>下拉</td><td>负责该客户的私域人员，从人员字典选择</td><td class="fdemo">黄月嫦</td></tr>
+          <tr><td class="fname">唤醒用户昵称<span class="code">nickname</span></td><td><span class="tag-req req-yes">必填</span></td><td>文本</td><td>客户微信昵称（含 emoji 也照填）</td><td class="fdemo">锦上添花~李自飞</td></tr>
+          <tr><td class="fname">唤醒用户微信账号<span class="code">wechat_id</span></td><td><span class="tag-req req-yes">必填</span></td><td>文本</td><td>微信号，唯一性校验（同一客户不可重复登记）</td><td class="fdemo">VIP18142884567</td></tr>
+          <tr><td class="fname">客户评级类型<span class="code">grade</span></td><td><span class="tag-req req-yes">必填</span></td><td>单选</td><td>见枚举字典 E1：B 重点 / C 可推进 / D 培育</td><td class="fdemo"><span class="fopts">B</span></td></tr>
+          <tr><td class="fname">行业<span class="code">industry</span></td><td><span class="tag-req req-no">选填</span></td><td>文本</td><td>客户所在行业（建议必填，影响后续画像统计）</td><td class="fdemo">家具 / 服装 / 护肤品</td></tr>
+          <tr><td class="fname">年营业额<span class="code">revenue</span></td><td><span class="tag-req req-no">选填</span></td><td>文本</td><td>年产值/营业额，保留原始写法（万/亿）</td><td class="fdemo">15000万 / 八千万左右</td></tr>
+          <tr><td class="fname">产品/平台<span class="code">platform</span></td><td><span class="tag-req req-no">选填</span></td><td>文本</td><td>主营平台或产品（抖音/淘宝/拼多多/阿里巴巴等）</td><td class="fdemo">抖音+淘宝</td></tr>
+          <tr><td class="fname">决策人称呼<span class="code">contact</span></td><td><span class="tag-req req-no">选填</span></td><td>文本</td><td>客户称呼（X总/先生/女士）</td><td class="fdemo">李总 / 余总</td></tr>
+          <tr><td class="fname">现状/需求描述<span class="code">demand</span></td><td><span class="tag-req req-yes">必填</span></td><td>长文本</td><td>核心字段：行业+营业额+产品+决策人+税务痛点+当前需求，一段话写全（对应原表 G 列）</td><td class="fdemo">李总在广州番禺做电子，年产值1.5亿，利润高、缺发票，需求：合法合规降低税负</td></tr>
+          <tr><td class="fname">是否有成交意向<span class="code">intent</span></td><td><span class="tag-req req-yes">必填</span></td><td>单选</td><td>是 / 否</td><td class="fdemo"><span class="fopts">是</span></td></tr>
+          <tr><td class="fname">邀约效果<span class="code">invite</span></td><td><span class="tag-req req-yes">必填</span></td><td>下拉</td><td>见枚举字典 E3：发起邀约成功 / 发起邀约动作 / 未发起邀约</td><td class="fdemo"><span class="fopts">是（发起邀约动作）</span></td></tr>
+          <tr><td class="fname">邀约时间/首次约见<span class="code">invite_time</span></td><td><span class="tag-req req-cond">条件</span></td><td>日期</td><td>邀约状态为「发起邀约」时必填；填写首次约见时间</td><td class="fdemo">2026-08-10</td></tr>
+          <tr><td class="fname">客服<span class="code">cs</span></td><td><span class="tag-req req-yes">必填</span></td><td>下拉</td><td>登记客服人员，默认=私域人员</td><td class="fdemo">黄月嫦</td></tr>
+          <tr><td class="fname">首次跟进人业务<span class="code">follower</span></td><td><span class="tag-req req-yes">必填</span></td><td>下拉</td><td>首次对接业务的人员，从人员字典选择</td><td class="fdemo">刘小红 / 吴清经</td></tr>
+          <tr><td class="fname">首次报价金额<span class="code">quote_amount</span></td><td><span class="tag-req req-cond">条件</span></td><td>数值(元)</td><td>已报价时填写，整数</td><td class="fdemo">39000</td></tr>
+          <tr><td class="fname">用户来源类型<span class="code">source_type</span></td><td><span class="tag-req req-cond">条件</span></td><td>下拉</td><td>见枚举字典 E2；成交后回填</td><td class="fdemo"><span class="fopts">唤醒老客户（私信）</span></td></tr>
+          <tr><td class="fname">成交金额<span class="code">deal_amount</span></td><td><span class="tag-req req-cond">条件</span></td><td>数值(元)</td><td>已成交时填写</td><td class="fdemo">39000</td></tr>
+          <tr><td class="fname">成交日期<span class="code">deal_date</span></td><td><span class="tag-req req-cond">条件</span></td><td>日期</td><td>已成交时填写</td><td class="fdemo">2026-09-01</td></tr>
+          <tr><td class="fname">SOP推进阶段<span class="code">sop_stage</span></td><td><span class="tag-req req-no">选填</span></td><td>单选</td><td>当前所处阶段（见 E4），随跟进更新——原表无此字段，建议新增以跟踪推进深度</td><td class="fdemo"><span class="fopts">C探需求</span></td></tr>
+          <tr><td class="fname">备注<span class="code">remark</span></td><td><span class="tag-req req-no">选填</span></td><td>长文本</td><td>客户详细信息（同步至冠达系统商机/线索表）</td><td class="fdemo">是 / 补充描述</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 3 每日日报汇总表 ============ -->
+  <div class="section" id="t2">
+    <div class="section-title"><span class="bar"></span>三、每日日报汇总表</div>
+    <div class="section-desc">对应《新老用户每日盘点-参考案例》主表（A-AB 列）。每人每天一条，当天动作的量化汇总；多数数字字段由明细表自动汇总。</div>
+    <div class="card">
+      <h3><span class="badge badge-green">表 T2</span> 字段清单（28 字段）</h3>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th style="width:130px">字段</th><th style="width:64px">必填</th><th style="width:110px">类型</th><th>填写规范 / 说明</th><th style="width:210px">示例</th></tr></thead>
+        <tbody>
+          <tr><td class="fname">日报ID<span class="code">report_id</span></td><td><span class="tag-req req-yes">必填</span></td><td>系统自动</td><td>唯一标识，系统生成</td><td class="fdemo">REP20260803001</td></tr>
+          <tr><td class="fname">登记日期<span class="code">report_date</span></td><td><span class="tag-req req-yes">必填</span></td><td>日期</td><td>日报所属日期；同一人同一天仅一条（唯一约束）</td><td class="fdemo">2026-08-03</td></tr>
+          <tr><td class="fname">姓名<span class="code">staff</span></td><td><span class="tag-req req-yes">必填</span></td><td>下拉</td><td>私域人员</td><td class="fdemo">黄月嫦</td></tr>
+          <tr><td class="fname">微信账号（个人）<span class="code">wechat</span></td><td><span class="tag-req req-yes">必填</span></td><td>文本</td><td>私域人员个人微信号</td><td class="fdemo">L18620920662</td></tr>
+          <tr><td class="fname">当天新增粉丝<span class="code">new_fans</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>公域进来的客户群体数量，默认 0</td><td class="fdemo">0</td></tr>
+          <tr><td class="fname">标签总人数<span class="code">label_total</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>当月唤醒测试标签总人数（原表：6月份/人数）</td><td class="fdemo">50</td></tr>
+          <tr><td class="fname">当天应唤醒人数<span class="code">plan_wake</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>当天私信应唤醒人数</td><td class="fdemo">10</td></tr>
+          <tr><td class="fname">实际唤醒-私信<span class="code">wake_dm</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>当天老客户实际唤醒（私信）人数</td><td class="fdemo">6</td></tr>
+          <tr><td class="fname">实际唤醒-朋友圈<span class="code">wake_moments</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>当天老客户实际唤醒（朋友圈）人数，默认 0</td><td class="fdemo">0</td></tr>
+          <tr><td class="fname">网销付费客户<span class="code">type_paid</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>客户类型细分：网销付费客户数</td><td class="fdemo">3</td></tr>
+          <tr><td class="fname">网销自然客户<span class="code">type_organic</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>客户类型细分：网销自然客户数</td><td class="fdemo">2</td></tr>
+          <tr><td class="fname">老客户介绍<span class="code">type_referral</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>客户类型细分：老客户介绍数</td><td class="fdemo">1</td></tr>
+          <tr><td class="fname">是否打大客户标签<span class="code">is_key_tag</span></td><td><span class="tag-req req-yes">必填</span></td><td>单选</td><td>当天是否按标签流程打了「大客户」标签（是/否）</td><td class="fdemo"><span class="fopts">是</span></td></tr>
+          <tr><td class="fname">说明情况<span class="code">note</span></td><td><span class="tag-req req-no">选填</span></td><td>文本</td><td>当天工作说明（原表 N 列）</td><td class="fdemo">私信唤醒老粉</td></tr>
+          <tr><td class="fname">SOP-D建信任人数<span class="code">sop_d</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>当天推进到 D 建信任的客户数</td><td class="fdemo">6</td></tr>
+          <tr><td class="fname">SOP-C探需求人数<span class="code">sop_c</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>当天推进到 C 探需求的客户数</td><td class="fdemo">1</td></tr>
+          <tr><td class="fname">SOP-B挖痛点人数<span class="code">sop_b</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>当天推进到 B 挖痛点的客户数</td><td class="fdemo">1</td></tr>
+          <tr><td class="fname">SOP-A给方案人数<span class="code">sop_a</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>当天推进到 A 给方案的客户数</td><td class="fdemo">1</td></tr>
+          <tr><td class="fname">SOP-A+解疑虑人数<span class="code">sop_a2</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>当天推进到 A+ 解疑虑的客户数</td><td class="fdemo">1</td></tr>
+          <tr><td class="fname">SOP-V促成交人数<span class="code">sop_v</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>当天推进到 V 促/促成交的客户数</td><td class="fdemo">0</td></tr>
+          <tr><td class="fname">7天还在沟通人数<span class="code">keep7</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>7 天前唤醒客户中仍在沟通的人数</td><td class="fdemo">1</td></tr>
+          <tr><td class="fname">7天留存率<span class="code">keep7_rate</span></td><td><span class="tag-req req-yes">必填</span></td><td>百分比</td><td>= 7天还在沟通人数 ÷ 7天前应唤醒人数，见指标 C1</td><td class="fdemo">10%</td></tr>
+          <tr><td class="fname">当天成交率<span class="code">deal_rate</span></td><td><span class="tag-req req-yes">必填</span></td><td>百分比</td><td>= 当天成交客户数 ÷ 当天实际唤醒人数，见指标 C2</td><td class="fdemo">0%（原表 #DIV/0!）</td></tr>
+          <tr><td class="fname">成交意向数量<span class="code">intent_count</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>= 明细表当天意向=「是」的记录数（自动汇总）</td><td class="fdemo">1</td></tr>
+          <tr><td class="fname">邀约效果-是否邀约<span class="code">invite_flag</span></td><td><span class="tag-req req-yes">必填</span></td><td>单选</td><td>= 明细表当天邀约=「发起邀约」的记录数 &gt; 0（是/否）</td><td class="fdemo"><span class="fopts">是</span></td></tr>
+          <tr><td class="fname">成交客户数<span class="code">deal_count</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>= 明细表当天成交日期=当天的记录数（自动汇总）</td><td class="fdemo">0</td></tr>
+          <tr><td class="fname">私域首购率<span class="code">first_purchase_rate</span></td><td><span class="tag-req req-yes">必填</span></td><td>百分比</td><td>= 首购客户数 ÷ 成交客户数，见指标 C4（口径待确认）</td><td class="fdemo">0%</td></tr>
+          <tr><td class="fname">备注/同步冠达<span class="code">remark</span></td><td><span class="tag-req req-no">选填</span></td><td>长文本</td><td>客户详细信息同步至冠达系统商机/线索表</td><td class="fdemo">是</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 4 每日总结分析表 ============ -->
+  <div class="section" id="t3">
+    <div class="section-title"><span class="bar"></span>四、每日总结分析表</div>
+    <div class="section-desc">对应参考案例总结区（行 8-49）。每人每天一条，以文本为主，记录量化数字无法体现的业务细节。共 17 个字段。</div>
+    <div class="card">
+      <h3><span class="badge badge-orange">表 T3</span> 字段清单</h3>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th style="width:150px">字段</th><th style="width:64px">必填</th><th style="width:110px">类型</th><th>填写规范 / 说明</th><th style="width:210px">示例</th></tr></thead>
+        <tbody>
+          <tr><td class="fname">总结ID<span class="code">summary_id</span></td><td><span class="tag-req req-yes">必填</span></td><td>系统自动</td><td>唯一标识</td><td class="fdemo">SUM20260803001</td></tr>
+          <tr><td class="fname">登记日期<span class="code">summary_date</span></td><td><span class="tag-req req-yes">必填</span></td><td>日期</td><td>总结所属日期</td><td class="fdemo">2026-08-03</td></tr>
+          <tr><td class="fname">姓名<span class="code">staff</span></td><td><span class="tag-req req-yes">必填</span></td><td>下拉</td><td>私域人员</td><td class="fdemo">黄月嫦</td></tr>
+          <tr><td class="fname">进粉人数<span class="code">fans_in</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>进入加粉数据：当天进粉人数</td><td class="fdemo">10</td></tr>
+          <tr><td class="fname">D建信任 / 人数<span class="code">f_d</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>当天到达 D 建信任的粉丝数</td><td class="fdemo">XX</td></tr>
+          <tr><td class="fname">C探需求 / 人数<span class="code">f_c</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>当天到达 C 探需求的粉丝数</td><td class="fdemo">XX</td></tr>
+          <tr><td class="fname">B给方案 / 人数<span class="code">f_b</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>当天到达 B 给方案的粉丝数</td><td class="fdemo">XX</td></tr>
+          <tr><td class="fname">A解疑虑 / 人数<span class="code">f_a</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>当天到达 A 解疑虑的粉丝数</td><td class="fdemo">XX</td></tr>
+          <tr><td class="fname">A+促成交 / 人数<span class="code">f_a2</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>当天到达 A+ 促成交的粉丝数</td><td class="fdemo">XX</td></tr>
+          <tr><td class="fname">V成交 / 人数<span class="code">f_v</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>当天到达 V 成交的粉丝数</td><td class="fdemo">XX</td></tr>
+          <tr><td class="fname">升单客户 / 人数<span class="code">f_up</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>当天升单客户数</td><td class="fdemo">XX</td></tr>
+          <tr><td class="fname">大客户筛选 / 人数<span class="code">f_key</span></td><td><span class="tag-req req-yes">必填</span></td><td>整数</td><td>当天筛选出的大客户数</td><td class="fdemo">XX</td></tr>
+          <tr><td class="fname">成交金额<span class="code">f_amount</span></td><td><span class="tag-req req-yes">必填</span></td><td>数值(元)</td><td>当天成交金额</td><td class="fdemo">XX</td></tr>
+          <tr><td class="fname">当天总结和异议处理<span class="code">summary</span></td><td><span class="tag-req req-no">选填</span></td><td>长文本</td><td>当天总结、遇到的问题和异议处理</td><td class="fdemo">今天跟进 8 个客户…</td></tr>
+          <tr><td class="fname">明日计划梳理<span class="code">plan</span></td><td><span class="tag-req req-no">选填</span></td><td>长文本</td><td>明日计划</td><td class="fdemo">继续跟进 C 级客户…</td></tr>
+          <tr><td class="fname">明日重点事项安排<span class="code">plan_key</span></td><td><span class="tag-req req-no">选填</span></td><td>长文本</td><td>明日重点事项</td><td class="fdemo">约见李总…</td></tr>
+          <tr><td class="fname">今日新粉情况描述<span class="code">new_fans_note</span></td><td><span class="tag-req req-no">选填</span></td><td>长文本</td><td>D变C、C变B 的推进与流失描述</td><td class="fdemo">①D变C：2个，通过…</td></tr>
+          <tr><td class="fname">大客户成交卡点分析<span class="code">key_blocker</span></td><td><span class="tag-req req-no">选填</span></td><td>长文本</td><td>大客户画像 + 成交卡点（性别/年龄/行业/产值/痛点）</td><td class="fdemo">XX总：男，佛山做家具…</td></tr>
+          <tr><td class="fname">老客户维护跟进<span class="code">old_keep</span></td><td><span class="tag-req req-no">选填</span></td><td>长文本</td><td>老客户维护动作与反馈</td><td class="fdemo">跟进 2 个老客户…</td></tr>
+          <tr><td class="fname">沉默客户激活情况<span class="code">silent_act</span></td><td><span class="tag-req req-no">选填</span></td><td>长文本</td><td>W 类沉默客户的内容触达与激活</td><td class="fdemo">品宣 10 条文案…</td></tr>
+          <tr><td class="fname">售后/拜访/约访说明<span class="code">visit_note</span></td><td><span class="tag-req req-no">选填</span></td><td>长文本</td><td>当天拜访/售后/约访情况</td><td class="fdemo">①XX总：佛山做家具…</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 4.5 跟进记录表 ============ -->
+  <div class="section" id="t4">
+    <div class="section-title"><span class="bar"></span>五、客户跟进记录表（新增）</div>
+    <div class="section-desc">记录每个客户每次沟通的动作与反馈，1 客户 N 条记录，是分析"为什么成交/为什么流失"的关键数据。共 8 个字段。</div>
+    <div class="card">
+      <h3><span class="badge badge-purple">表 T4</span> 字段清单</h3>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th style="width:150px">字段</th><th style="width:64px">必填</th><th style="width:110px">类型</th><th>填写规范 / 说明</th><th style="width:210px">示例</th></tr></thead>
+        <tbody>
+          <tr><td class="fname">跟进ID<span class="code">follow_id</span></td><td><span class="tag-req req-yes">必填</span></td><td>系统自动</td><td>唯一标识</td><td class="fdemo">FLW0001</td></tr>
+          <tr><td class="fname">关联客户ID<span class="code">customer_id</span></td><td><span class="tag-req req-yes">必填</span></td><td>关联</td><td>关联 T1 明细表的客户（用微信号或客户ID）</td><td class="fdemo">CUST0001</td></tr>
+          <tr><td class="fname">跟进日期<span class="code">follow_date</span></td><td><span class="tag-req req-yes">必填</span></td><td>日期</td><td>本次沟通日期</td><td class="fdemo">2026-08-05</td></tr>
+          <tr><td class="fname">跟进方式<span class="code">method</span></td><td><span class="tag-req req-yes">必填</span></td><td>下拉</td><td>见枚举 E10：私信/朋友圈/电话/拜访/其他</td><td class="fdemo"><span class="fopts">私信</span></td></tr>
+          <tr><td class="fname">跟进内容<span class="code">content</span></td><td><span class="tag-req req-yes">必填</span></td><td>长文本</td><td>本次沟通了什么：聊了什么话题、发了什么方案、客户怎么回应</td><td class="fdemo">发了政策文案，客户回复"再想想"</td></tr>
+          <tr><td class="fname">客户反应<span class="code">reaction</span></td><td><span class="tag-req req-yes">必填</span></td><td>下拉</td><td>见枚举 E11：积极/一般/冷淡/已读不回/拉黑</td><td class="fdemo"><span class="fopts">一般</span></td></tr>
+          <tr><td class="fname">SOP推进<span class="code">sop_stage</span></td><td><span class="tag-req req-no">选填</span></td><td>单选</td><td>本次沟通后客户推进到哪个阶段（E4）</td><td class="fdemo"><span class="fopts">B挖痛点</span></td></tr>
+          <tr><td class="fname">下一步计划<span class="code">next_step</span></td><td><span class="tag-req req-no">选填</span></td><td>长文本</td><td>下次跟进计划</td><td class="fdemo">3天后发案例给他</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 枚举字典 ============ -->
+  <div class="section" id="enum">
+    <div class="section-title"><span class="bar"></span>六、枚举字典（下拉选项定义）</div>
+    <div class="section-desc">所有下拉/单选字段的可选值，统一维护，界面与校验共用。</div>
+    <div class="enum-grid">
+      <div class="enum-box"><div class="t"><span class="n">E1</span>客户评级类型</div>
+        <ul>
+          <li><span class="k">B</span><span class="d">重点潜客（大产值/高意向/有付费动作）</span></li>
+          <li><span class="k">C</span><span class="d">可推进客户（需求明确，待深挖）</span></li>
+          <li><span class="k">D</span><span class="d">培育客户（初步接触/未表达需求）</span></li>
+        </ul>
+      </div>
+      <div class="enum-box"><div class="t"><span class="n">E2</span>用户来源类型</div>
+        <ul>
+          <li><span class="k">唤醒老客户（私信）</span></li>
+          <li><span class="k">唤醒老客户（朋友圈）</span></li>
+          <li><span class="k">网销付费客户</span></li>
+          <li><span class="k">网销自然客户</span></li>
+          <li><span class="k">老客户介绍</span></li>
+        </ul>
+      </div>
+      <div class="enum-box"><div class="t"><span class="n">E3</span>邀约效果</div>
+        <ul>
+          <li><span class="k">是（发起邀约成功）</span></li>
+          <li><span class="k">是（发起邀约动作）</span></li>
+          <li><span class="k">否（未发起邀约）</span></li>
+        </ul>
+      </div>
+      <div class="enum-box"><div class="t"><span class="n">E4</span>SOP 推进阶段</div>
+        <ul>
+          <li><span class="k">D</span><span class="d">建信任</span></li>
+          <li><span class="k">C</span><span class="d">探需求</span></li>
+          <li><span class="k">B</span><span class="d">挖痛点</span></li>
+          <li><span class="k">A</span><span class="d">给方案</span></li>
+          <li><span class="k">A+</span><span class="d">解疑虑</span></li>
+          <li><span class="k">V</span><span class="d">促/促成交</span></li>
+        </ul>
+      </div>
+      <div class="enum-box"><div class="t"><span class="n">E5</span>是否有成交意向</div>
+        <ul><li><span class="k">是</span></li><li><span class="k">否</span></li></ul>
+      </div>
+      <div class="enum-box"><div class="t"><span class="n">E6</span>是否打大客户标签</div>
+        <ul><li><span class="k">是</span></li><li><span class="k">否</span></li></ul>
+      </div>
+      <div class="enum-box"><div class="t"><span class="n">E7</span>人员字典（私域/客服/跟进人）</div>
+        <ul>
+          <li><span class="k">黄月嫦</span></li>
+          <li><span class="k">刘小红</span><span class="d">（首次跟进主力）</span></li>
+          <li><span class="k">李总</span></li>
+          <li><span class="k">吴清经</span></li>
+          <li><span class="k">林小媚</span><span class="d">（另：清经/家因/涛哥/禹哥 单人日报）</span></li>
+        </ul>
+      </div>
+      <div class="enum-box"><div class="t"><span class="n">E8</span>行业标签（画像统计用）</div>
+        <ul>
+          <li><span class="k">电商/服装</span><span class="d">抖音/淘宝/拼多多</span></li>
+          <li><span class="k">电商/护肤</span></li>
+          <li><span class="k">电商/电子</span></li>
+          <li><span class="k">家具</span></li>
+          <li><span class="k">能源/水电</span></li>
+          <li><span class="k">食品</span></li>
+        </ul>
+      </div>
+      <div class="enum-box"><div class="t"><span class="n">E9</span>同步冠达标记</div>
+        <ul><li><span class="k">是</span><span class="d">已同步商机/线索表</span></li><li><span class="k">否</span><span class="d">待同步</span></li></ul>
+      </div>
+      <div class="enum-box"><div class="t"><span class="n">E10</span>跟进方式</div>
+        <ul><li><span class="k">私信</span></li><li><span class="k">朋友圈</span></li><li><span class="k">电话</span></li><li><span class="k">拜访</span></li><li><span class="k">其他</span></li></ul>
+      </div>
+      <div class="enum-box"><div class="t"><span class="n">E11</span>客户反应</div>
+        <ul><li><span class="k">积极</span><span class="d">有明确兴趣/主动提问</span></li><li><span class="k">一般</span><span class="d">有回应但平淡</span></li><li><span class="k">冷淡</span><span class="d">敷衍回复</span></li><li><span class="k">已读不回</span></li><li><span class="k">拉黑/删好友</span></li></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 6 指标口径 ============ -->
+  <div class="section" id="calc">
+    <div class="section-title"><span class="bar"></span>七、指标计算口径（通俗版）</div>
+    <div class="section-desc">每个"率"怎么算、为什么这么算。原表未写死公式导致出现 #DIV/0!，以下为推荐口径，模板按此实现。</div>
+    <div class="card">
+      <div class="formula"><div class="name">C1 · 7天留存率（通俗：7天前唤醒的人，现在还剩几个在聊）</div>
+        <div class="expr">= 7天还在沟通人数 ÷ 7天前实际唤醒人数 × 100%</div>
+        <div class="note">例：8/3 唤醒 10 人，8/10 还有 1 人在沟通 → 1÷10 = 10%。分母推荐用「实际唤醒」，更真实反映留存质量</div>
+      </div>
+      <div class="formula"><div class="name">C2 · 当天成交率（通俗：今天唤醒的人里成交了几个）</div>
+        <div class="expr">= 当天成交客户数 ÷ 当天实际唤醒人数 × 100%</div>
+        <div class="note">例：唤醒 6 人成交 0 → 0%；唤醒 6 人成交 3 → 50%。分母为 0 时显示 0%（不出现 #DIV/0!）</div>
+      </div>
+      <div class="formula"><div class="name">C3 · 成交意向数量（通俗：今天登记的客户里几个说"有兴趣"）</div>
+        <div class="expr">= 明细表中 登记日期=当天 且 意向=是 的记录数</div>
+        <div class="note">系统自动数，不手填</div>
+      </div>
+      <div class="formula"><div class="name">C4 · 私域首购率（通俗：成交客户里几个是第一次在我们这买）</div>
+        <div class="expr">= 私域首购客户数 ÷ 成交客户数 × 100%</div>
+        <div class="note">"首购"= 以前没买过、这次第一单。例：成交 4 人、3 人首购 → 75%。老客户续费不算首购</div>
+      </div>
+      <div class="formula"><div class="name">C5 · 成交金额对账（通俗：日报金额必须和明细金额对得上）</div>
+        <div class="expr">日报当天成交金额 = Σ 明细表当天成交金额</div>
+        <div class="note">系统自动汇总核对，防止漏记</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 7 待确认 ============ -->
+  <div class="section" id="todo">
+    <div class="section-title"><span class="bar"></span>八、待确认事项（影响系统开发）</div>
+    <div class="section-desc">以下问题确认后，即可进入数据库建表和界面开发。</div>
+    <div class="card">
+      <div class="qa"><div class="q">1. 系统用户范围？</div>
+        <div class="a">现在只有黄月嫦一个人在用，还是要 6 个人（清经/家因/月嫦/小媚/涛哥/禹哥）都录入？决定是否需要「人员管理 + 权限（各人只看自己、主管看全部）」。</div>
+      </div>
+      <div class="qa"><div class="q">2. 评级 B/C/D 是否够用？</div>
+        <div class="a">是否需要增加 A 级（高价值大客户）或「已成交」状态标记？评级变化（C→B）是否要记录历史，还是只保留当前评级？</div>
+      </div>
+      <div class="qa"><div class="q">3. 是否需要跟进记录（沟通历史）？</div>
+        <div class="a">除了最终状态字段，要不要单独记录每次沟通（时间/内容/客户反应）？如果需要，要加第 4 张表「跟进记录表」。</div>
+      </div>
+      <div class="qa"><div class="q">4. 指标口径确认？</div>
+        <div class="a">C1 留存率分母、C4 首购率定义需确认（见第六节）。</div>
+      </div>
+      <div class="qa"><div class="q">5. 与冠达系统/Excel 的关系？</div>
+        <div class="a">新系统是替代现有 Excel 日报？还是先并行？历史数据（8月3-7日 16 条）是否要导入？</div>
+      </div>
+      <div class="qa"><div class="q">6. 系统形态偏好？</div>
+        <div class="a">网页版（浏览器录入）/ Excel 模板 / 简道云等低代码平台？影响开发方案。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    私域客户管理系统 · 字段规范设计文档 v1.0（待评审）<br>
+    数据来源：个人大客户数据盘点统计表【私域项目】.xlsx · 参考案例 + 明细表反推
+  </div>
+</div>
+</body>
+</html>
